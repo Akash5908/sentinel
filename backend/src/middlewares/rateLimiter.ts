@@ -20,8 +20,9 @@ const ratelimiterMiddleware = async (
 ): Promise<void> => {
   try {
     // Get client IP (handle proxies)
+
     const clientIp =
-      (req.headers["x-forwarded-for"] as string)?.split(",")[0].trim() ||
+      (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
       req.socket.remoteAddress ||
       "unknown";
 
@@ -42,6 +43,13 @@ const ratelimiterMiddleware = async (
       // request allowed
       next();
     } else {
+      redisClient.PUBLISH(
+        "block-events",
+        JSON.stringify({
+          clientIp: clientIp,
+          type: "blocked",
+        }),
+      );
       res.status(429).json({
         error: "Too many request",
         message: `Rate limit exceed, Try again in ${WINDOW_SECONDS} seconds`,

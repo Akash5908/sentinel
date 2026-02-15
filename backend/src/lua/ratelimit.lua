@@ -21,6 +21,6 @@ if count < limit then
     redis.call('EXPIRE', key, window)
     return 1  -- ALLOWED
 else
-    redis.PUBLISH("block-events", "MEssage blocked")
+    
     return 0  -- BLOCKED
 end
